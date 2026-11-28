@@ -1,0 +1,37 @@
+name: Gerar APK JF MENEGER
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Descompactar o projeto
+        run: unzip -o -q JF_MENEGER_flutter.zip
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Preparar Android e iOS
+        working-directory: jf_meneger
+        run: bash preparar.sh
+
+      - name: Gerar APK
+        working-directory: jf_meneger
+        run: flutter build apk --release
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: JF-MENEGER-APK
+          path: jf_meneger/build/app/outputs/flutter-apk/app-release.apk
